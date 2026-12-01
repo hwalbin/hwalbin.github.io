@@ -46,7 +46,7 @@ html[lang=en] body { word-break: normal; }
 .skip:focus { top: 12px; }
 
 /* A small seal identifies the team without competing with the main title. */
-.header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background: var(--header); border-bottom: 1px solid var(--line); }
+.header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background: var(--header); }
 .header .wrap { display: flex; align-items: center; gap: 36px; height: 100%; }
 .brand { display: inline-flex; flex-shrink: 0; align-items: center; gap: 12px; }
 .brand-symbol { display: grid; place-items: center; width: 34px; height: 36px; border: 1px solid var(--accent); color: var(--accent); font-size: 23px; font-weight: 900; line-height: 1; }
