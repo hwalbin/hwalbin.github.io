@@ -59,7 +59,7 @@
         "cryptoDesc": "Cryptography examines the mathematics behind cryptographic algorithms and protocols, including vulnerabilities caused by gaps between design assumptions and implementation.",
         "vulnTab": "Vulnerability research",
         "vulnHeading": "We study the causes of newly disclosed vulnerabilities.",
-        "vulnDesc": "We review recent security advisories and patches to understand what went wrong and how it was fixed. We use those findings to build tools that help developers catch similar flaws during development.",
+        "vulnDesc": "We review recent security advisories and patches to understand what went wrong and how it was fixed. We also aim to discover new vulnerabilities. We use those findings to build tools that help developers catch similar flaws during development.",
         "activityTitle": "Activity records",
         "internationalCTF": "International CTF",
         "hwalbinDebut": "Hwalbin’s debut",
