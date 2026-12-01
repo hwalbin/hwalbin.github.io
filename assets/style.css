@@ -64,7 +64,9 @@ html[lang=en] body { word-break: normal; }
 
 /* Keep the original artwork; crop and desaturate it into a quiet backdrop. */
 .hero { position: relative; isolation: isolate; overflow: hidden; background: #111110; color: #f3f0e9; }
-.hero-background { position: absolute; inset: -32px; z-index: -3; background: url('./hwalbin-fortress-dark.webp') 65% 59% / cover no-repeat; filter: grayscale(1) sepia(.15) brightness(.68) contrast(.82); opacity: .65; pointer-events: none; translate: var(--scene-x, 0px) var(--scene-y, 0px); }
+.hero-background { --scene-image: url('./hwalbin-fortress-dark.webp'); --scene-image-x: 65%; --scene-image-y: 59%; position: absolute; inset: -32px; z-index: -3; pointer-events: none; translate: var(--scene-x, 0px) var(--scene-y, 0px); }
+.hero-background::before { content: ''; position: absolute; inset: 0; background: var(--scene-image) var(--scene-image-x) var(--scene-image-y) / cover no-repeat; filter: grayscale(1) sepia(.15) brightness(.68) contrast(.82); opacity: .65; }
+.hero-code-image { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, #111110 0%, #111110ed 20%, #111110b3 45%, #11111025 78%), linear-gradient(0deg, #111110 0%, #11111000 30%, #11111055 100%); pointer-events: none; }
 .hero-inner { position: relative; min-height: calc(100svh - var(--header-height)); padding-top: clamp(48px, 8svh, 86px); padding-bottom: clamp(96px, 12svh, 120px); display: flex; align-items: center; }
 .hero-copy { width: 100%; }
@@ -101,6 +103,10 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
   0% { opacity: 0; clip-path: inset(0 0 100% 0); }
   36% { opacity: .72; }
   100% { opacity: 1; clip-path: inset(0); }
+}
+@keyframes code-image-reveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
 }
 @keyframes code-fall {
   from { transform: translateY(-100%); }
@@ -142,6 +148,7 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
 
 @media(prefers-reduced-motion:no-preference) {
   :root[data-motion] .hero-background { animation: scene-drift 24s ease-in-out infinite alternate; }
+  :root[data-motion] .hero-code-image[data-ready] { visibility: visible; animation: code-image-reveal 2.2s cubic-bezier(.45, 0, .35, 1) 5s both; }
   :root[data-motion] .hero-mist { animation: mist-drift 19s ease-in-out infinite alternate; }
   :root[data-motion] .hero-mist-back { animation-duration: 28s; animation-direction: alternate-reverse; }
   :root[data-motion] .hero-light { animation: light-drift 12s ease-in-out infinite alternate; }
@@ -152,8 +159,10 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
   :root[data-motion=running] .panel:not([hidden]) { animation: panel-enter .4s ease-out both; }
   :root[data-motion=running] [data-research-direction=backward] .panel:not([hidden]) { animation-name: panel-return; }
   :root[data-motion=paused] .hero-background,
+  :root[data-motion=paused] .hero-code-image[data-ready],
   :root[data-motion=paused] .hero-atmosphere *,
   .hero[data-scene=paused] .hero-background,
+  .hero[data-scene=paused] .hero-code-image[data-ready],
   .hero[data-scene=paused] .hero-atmosphere * { animation-play-state: paused; }
   :root[data-motion=running] .button .arrow,
   :root[data-motion=running] .text-link>span:last-child,
@@ -165,7 +174,8 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
 
 /* A daylight version of the fortress is used for the light theme. */
 [data-theme=light] .hero { background: #f3f0e9; color: #20201d; }
-[data-theme=light] .hero-background { background-image: url('./hwalbin-fortress-light.webp'); filter: saturate(.65); opacity: .72; }
+[data-theme=light] .hero-background { --scene-image: url('./hwalbin-fortress-light.webp'); }
+[data-theme=light] .hero-background::before { filter: saturate(.65); opacity: .72; }
 [data-theme=light] .hero::before { background: linear-gradient(90deg, #f3f0e9 0%, #f3f0e9ed 20%, #f3f0e9b8 45%, #f3f0e933 78%), linear-gradient(0deg, #f3f0e9 0%, #f3f0e900 35%, #f3f0e922 100%); }
 [data-theme=light] .hero-kicker, [data-theme=light] .hero-name { color: #625d55; }
 [data-theme=light] .hero-desc { color: #34312d; }
@@ -271,7 +281,7 @@ footer { padding: 38px 0; }
 .flag-dialog code { display: block; padding: 16px; margin-bottom: 24px; color: var(--text); background: var(--bg); font: 14px/1.8 Consolas, monospace; overflow-wrap: anywhere; word-break: break-word; user-select: all; }
 
 @media(min-width:1600px) {
-  .hero-background { background-position: center 61%; }
+  .hero-background { --scene-image-x: 50%; --scene-image-y: 61%; }
 }
 @media(min-width:761px) and (max-height:760px) {
   .content { padding-block: 40px; }
@@ -282,7 +292,7 @@ footer { padding: 38px 0; }
   .header .wrap { gap: 24px; }
   .nav { gap: 22px; }
   .header-tools { padding-left: 16px; }
-  .hero-background { background-position: 63% center; }
+  .hero-background { --scene-image-x: 63%; --scene-image-y: 50%; }
   .about-layout { gap: 40px; grid-template-columns: 1fr 1.7fr; }
   .research-layout { grid-template-columns: 270px minmax(0, 1fr); gap: 40px; }
   .activity-layout { gap: 36px; }
@@ -306,7 +316,8 @@ footer { padding: 38px 0; }
   .nav a { padding: 14px 8px; font-size: 16px; }
   .nav a.active::after { right: auto; width: 24px; bottom: 8px; left: 8px; }
   .hero-inner { padding-top: 64px; padding-bottom: 0; align-items: flex-start; flex-direction: column; gap: 48px; }
-  .hero-background { background-position: 67% center; opacity: .48; filter: grayscale(1) sepia(.15) brightness(.65) contrast(.8); }
+  .hero-background { --scene-image-x: 67%; --scene-image-y: 50%; }
+  .hero-background::before { opacity: .48; filter: grayscale(1) sepia(.15) brightness(.65) contrast(.8); }
   .hero::before { background: linear-gradient(90deg, #111110b3 0%, #11111070 55%, #11111025), linear-gradient(0deg, #111110 0%, #11111088 40%, #11111055 100%); }
   .hero-kicker { font-size: 13px; margin-bottom: 22px; }
   h1 { font-size: clamp(86px, 23vw, 150px); gap: 13px; margin: 0 0 20px -4px; }

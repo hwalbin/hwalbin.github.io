@@ -337,10 +337,102 @@
     document.querySelectorAll<HTMLElement>('main > section').forEach(section => observer.observe(section));
   }
 
+  function setupCodeImage(): () => void {
+    const backdrop = required<HTMLElement>('.hero-background');
+    const canvas = required<HTMLCanvasElement>('.hero-code-image');
+    const context = canvas.getContext('2d');
+    const sample = document.createElement('canvas');
+    const pixels = sample.getContext('2d', { willReadFrequently: true });
+    if (!context || !pixels) return () => {};
+
+    let image = new Image();
+    let source = '';
+    let paintedSize = '';
+
+    const render = (): void => {
+      if (reducedMotion.matches) {
+        delete canvas.dataset.ready;
+        paintedSize = '';
+        return;
+      }
+
+      const style = getComputedStyle(backdrop);
+      const url = getComputedStyle(backdrop, '::before').backgroundImage.slice(5, -2);
+      if (url !== source) {
+        delete canvas.dataset.ready;
+        // Flush the removed animation before a cached image can become ready.
+        canvas.getAnimations();
+        paintedSize = '';
+        source = url;
+        image = new Image();
+        image.onload = render;
+        image.src = url;
+      }
+      if (!image.complete || !image.naturalWidth) return;
+
+      const width = backdrop.clientWidth;
+      const height = backdrop.clientHeight;
+      const density = Math.min(window.devicePixelRatio, 1.5);
+      const positionX = parseFloat(style.getPropertyValue('--scene-image-x')) / 100;
+      const positionY = parseFloat(style.getPropertyValue('--scene-image-y')) / 100;
+      const size = `${width}/${height}/${density}/${positionX}/${positionY}`;
+      if (!width || !height || size === paintedSize) return;
+
+      const columns = Math.ceil(width / Math.max(7, width / 196));
+      const rows = Math.ceil(height / 11);
+      sample.width = columns;
+      sample.height = rows;
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const cropWidth = width / scale;
+      const cropHeight = height / scale;
+      pixels.drawImage(image, (image.naturalWidth - cropWidth) * positionX,
+        (image.naturalHeight - cropHeight) * positionY, cropWidth, cropHeight, 0, 0, columns, rows);
+      const { data } = pixels.getImageData(0, 0, columns, rows);
+
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      const dark = root.dataset.theme === 'dark';
+      const cellWidth = width / columns;
+      const cellHeight = height / rows;
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.fillStyle = dark ? '#161110' : '#e9dac7';
+      context.fillRect(0, 0, width, height);
+      context.font = `600 ${cellWidth * 1.45}px ui-monospace, monospace`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      const sparse = '.:;+-=';
+      const dense = '01ABCDEF';
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          const offset = (row * columns + column) * 4;
+          const red = data[offset];
+          const green = data[offset + 1];
+          const blue = data[offset + 2];
+          const luminance = (red * .2126 + green * .7152 + blue * .0722) / 255;
+          const strength = dark ? Math.pow(luminance, .55) : 1 - luminance;
+          const seed = column * 29 + row * 37 + ((column * row) % 13);
+          const glyphs = strength > .46 ? dense : sparse;
+          const alpha = .13 + strength * (dark ? .86 : .75);
+          const warm = red > green * 1.35 && red > blue * 1.3;
+          const color = dark ? (warm ? '249 108 84' : '245 201 161') : (warm ? '147 48 33' : '61 43 38');
+          context.fillStyle = `rgb(${color} / ${alpha})`;
+          context.fillText(glyphs[seed % glyphs.length], (column + .5) * cellWidth, (row + .5) * cellHeight);
+        }
+      }
+      paintedSize = size;
+      canvas.dataset.ready = '';
+    };
+
+    new MutationObserver(render).observe(root, { attributeFilter: ['data-theme'] });
+    reducedMotion.addEventListener('change', render);
+    return render;
+  }
+
   function setupMotion(): void {
     const hero = required<HTMLElement>('.hero');
     const particleLayer = required<HTMLElement>('.hero-particles');
     const codeLayer = required<HTMLElement>('.hero-code-rain');
+    const renderCodeImage = setupCodeImage();
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const entrances = new Set<Animation>();
     let heroVisible = true;
@@ -415,6 +507,7 @@
 
     function updateSceneSize(): void {
       hero.style.setProperty('--travel', `${hero.offsetHeight + 50}px`);
+      renderCodeImage();
       scrollY = Math.min(window.scrollY / hero.offsetHeight, 1) * 18;
       queueScene();
     }
