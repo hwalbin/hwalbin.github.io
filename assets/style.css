@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@700;900&display=swap');
-
 :root {
   color-scheme: dark;
   --bg: #111110;
@@ -335,7 +333,9 @@ main > section { scroll-snap-stop: always; }
 .research-track { pointer-events: none; }
 .research-stop { height: var(--research-scene-height); scroll-snap-align: start; scroll-snap-stop: always; }
 [data-research-measuring] .research-scene { height: auto; }
-[data-research-measuring] .panel { animation: none !important; }
+/* Stack the panels in one grid cell to measure the tallest in one layout. */
+[data-research-measuring] .panel { grid-area: 1 / 2; animation: none !important; }
+[data-research-measuring] .panel[hidden] { display: block !important; visibility: hidden; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-bottom: 46px; }
 .section-heading>p { margin: 0; color: var(--muted); font-size: 15px; }
 .research-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 64px; }
@@ -455,6 +455,7 @@ footer { padding: 38px 0; }
   .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .member-card { min-height: 0; padding: 20px; }
   .research-layout { grid-template-columns: 1fr; gap: 30px; }
+  [data-research-measuring] .panel { grid-area: 2 / 1; }
   .research-scene { padding: 48px 0; }
   .research-scene .tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .research-scene .tabs button { padding: 12px 14px; font-size: 14px; }

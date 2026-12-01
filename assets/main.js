@@ -129,12 +129,14 @@
     }
     function setLanguage(value) {
         language = value;
-        root.lang = value;
-        for (const { element, key, korean } of localizedContent) {
-            element.innerHTML = value === 'en' ? english[key] : korean;
-        }
-        for (const { element, key, korean } of localizedLabels) {
-            element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
+        if (root.lang !== value) {
+            root.lang = value;
+            for (const { element, key, korean } of localizedContent) {
+                element.innerHTML = value === 'en' ? english[key] : korean;
+            }
+            for (const { element, key, korean } of localizedLabels) {
+                element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
+            }
         }
         description.content = value === 'en'
             ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our research areas and competition records.'
@@ -284,23 +286,10 @@
             const progress = window.scrollY - trackStart();
             const withinTrack = previousHeight > 0 && progress >= -2 && progress < previousHeight * tabPanels.length;
             const localOffset = Math.max(0, progress - index * previousHeight);
-            const focused = research.contains(document.activeElement) ? document.activeElement : null;
-            let nextHeight = 0;
             research.dataset.researchMeasuring = '';
-            // Reserve the tallest translated panel so a field change never shifts
-            // the snap positions or pushes the next section unexpectedly.
-            for (const candidate of tabPanels) {
-                for (const { panel } of tabPanels)
-                    panel.hidden = panel !== candidate.panel;
-                nextHeight = Math.max(nextHeight, scene.offsetHeight);
-            }
-            for (const [panelIndex, { panel }] of tabPanels.entries())
-                panel.hidden = panelIndex !== index;
-            sceneHeight = Math.ceil(nextHeight);
+            sceneHeight = scene.offsetHeight;
             research.style.setProperty('--research-scene-height', `${sceneHeight}px`);
             delete research.dataset.researchMeasuring;
-            if (focused && document.activeElement !== focused)
-                focused.focus({ preventScroll: true });
             if (withinTrack && sceneHeight !== previousHeight) {
                 const overflow = Math.max(0, sceneHeight - (window.innerHeight - header.offsetHeight));
                 window.scrollTo({ top: trackStart() + index * sceneHeight + Math.min(localOffset, overflow), behavior: 'instant' });
@@ -353,6 +342,7 @@
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
         const entrances = new Set();
         let heroVisible = true;
+        let heroHeight = 1;
         let frame = 0;
         let pointerX = 0;
         let pointerY = 0;
@@ -422,8 +412,9 @@
                 entrances.forEach(animation => animation.finish());
         }
         function updateSceneSize() {
-            hero.style.setProperty('--travel', `${hero.offsetHeight + 50}px`);
-            scrollY = Math.min(window.scrollY / hero.offsetHeight, 1) * 18;
+            heroHeight = Math.max(1, hero.offsetHeight);
+            hero.style.setProperty('--travel', `${heroHeight + 50}px`);
+            scrollY = Math.min(window.scrollY / heroHeight, 1) * 18;
             queueScene();
         }
         hero.addEventListener('pointermove', event => {
@@ -442,7 +433,7 @@
         window.addEventListener('scroll', () => {
             if (!heroVisible)
                 return;
-            scrollY = Math.min(window.scrollY / hero.offsetHeight, 1) * 18;
+            scrollY = Math.min(window.scrollY / heroHeight, 1) * 18;
             queueScene();
         }, { passive: true });
         if (typeof ResizeObserver !== 'undefined')
