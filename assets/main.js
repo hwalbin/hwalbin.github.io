@@ -16,6 +16,9 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const description = required('meta[name="description"]');
     const themeColor = required('meta[name="theme-color"]');
+    const favicon = required('link[rel="icon"]');
+    const darkLogo = favicon.href;
+    const brandLogos = document.querySelectorAll('img.brand-symbol');
     const koreanDescription = description.content;
     const english = {
         "flagTitle": "You found the flag!",
@@ -117,7 +120,13 @@
     }
     function setTheme(value) {
         currentTheme = value;
-        root.dataset.theme = value;
+        if (root.dataset.theme !== value) {
+            const logo = value === 'dark' ? darkLogo : './assets/hwalbin-h-black.png';
+            for (const image of brandLogos)
+                image.src = logo;
+            favicon.href = logo;
+            root.dataset.theme = value;
+        }
         const dark = value === 'dark';
         const label = language === 'en'
             ? (dark ? 'Switch to light theme' : 'Switch to dark theme')

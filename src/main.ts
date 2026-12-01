@@ -18,6 +18,9 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const description = required<HTMLMetaElement>('meta[name="description"]');
   const themeColor = required<HTMLMetaElement>('meta[name="theme-color"]');
+  const favicon = required<HTMLLinkElement>('link[rel="icon"]');
+  const darkLogo = favicon.href;
+  const brandLogos = document.querySelectorAll<HTMLImageElement>('img.brand-symbol');
   const koreanDescription = description.content;
 
   const english = {
@@ -125,7 +128,12 @@
 
   function setTheme(value: Theme): void {
     currentTheme = value;
-    root.dataset.theme = value;
+    if (root.dataset.theme !== value) {
+      const logo = value === 'dark' ? darkLogo : './assets/hwalbin-h-black.png';
+      for (const image of brandLogos) image.src = logo;
+      favicon.href = logo;
+      root.dataset.theme = value;
+    }
     const dark = value === 'dark';
     const label = language === 'en'
       ? (dark ? 'Switch to light theme' : 'Switch to dark theme')
