@@ -54,6 +54,7 @@
         "cryptoDesc": "Cryptography examines the mathematics behind cryptographic algorithms and protocols, including vulnerabilities caused by gaps between design assumptions and implementation.",
         "activityTitle": "Activity records",
         "internationalCTF": "International CTF",
+        "hwalbinDebut": "Hwalbin’s debut",
         "featuredRank": "10<span>th</span>",
         "featuredTotal": "out of 608 teams",
         "featuredDesc": "An international online CTF.<br>We scored 1,907 points in the official results on CTFtime.",
