@@ -263,6 +263,14 @@ main > section { scroll-snap-stop: always; }
   font-size: 1.125rem;
   font-weight: 700;
 }
+.member-role {
+  display: inline-block;
+  margin-inline-start: 8px;
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .member-avatar {
   display: grid;
   place-items: center;
@@ -275,19 +283,19 @@ main > section { scroll-snap-stop: always; }
   color: var(--member-muted);
   font: 500 .875rem/1 ui-monospace, monospace;
 }
-.member-portfolio[href]::after {
+.member-portfolio::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 10px;
 }
-.member-card:has(.member-portfolio[href]:hover) {
+.member-card:has(.member-portfolio:hover) {
   border-color: var(--member-muted);
 }
-.member-portfolio[href]:focus-visible {
+.member-portfolio:focus-visible {
   outline: none;
 }
-.member-portfolio[href]:focus-visible::after {
+.member-portfolio:focus-visible::after {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -314,12 +322,12 @@ main > section { scroll-snap-stop: always; }
   flex: none;
   width: 44px;
   height: 44px;
-  color: var(--member-muted);
+  position: relative;
+  z-index: 1;
+  color: inherit;
 }
 .member-github svg { width: 22px; height: 22px; }
-.member-github:not([href]) { opacity: .65; pointer-events: none; }
-.member-github[href] { position: relative; z-index: 1; color: inherit; }
-.member-github[href]:hover { color: var(--accent); }
+.member-github:hover { color: var(--accent); }
 .research { background: var(--surface); }
 .research[data-research-scroll] { display: grid; align-items: initial; padding: 0; scroll-snap-align: none; scroll-snap-stop: normal; }
 .research-scene, .research-track { grid-area: 1 / 1; }
