@@ -43,11 +43,11 @@ html[lang=en] body { word-break: normal; }
 .skip { position: fixed; top: -100px; left: 20px; z-index: 100; padding: 12px 20px; background: var(--solid); color: #fff; }
 .skip:focus { top: 12px; }
 
-/* A small seal identifies the team without competing with the main title. */
+/* Shared header and footer branding. */
 .header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background: var(--header); }
 .header .wrap { display: flex; align-items: center; gap: 36px; height: 100%; }
 .brand { display: inline-flex; flex-shrink: 0; align-items: center; gap: 12px; }
-.brand-symbol { display: grid; place-items: center; width: 34px; height: 36px; border: 1px solid var(--accent); color: var(--accent); font-size: 23px; font-weight: 900; line-height: 1; }
+.brand-symbol { display: block; width: 36px; height: 36px; border-radius: 4px; }
 .brand-word { font-size: 18px; line-height: 1.2; font-weight: 800; letter-spacing: .035em; }
 .nav { display: flex; gap: 32px; align-items: center; margin-left: auto; }
 .nav a { position: relative; padding-block: 14px; color: var(--muted); font-size: 14px; transition: color .18s; }
@@ -417,7 +417,7 @@ footer { padding: 38px 0; }
   .wrap { width: calc(100% - 40px); }
   .header .wrap { gap: 12px; }
   .brand { gap: 9px; }
-  .brand-symbol { width: 29px; height: 31px; font-size: 21px; }
+  .brand-symbol { width: 31px; height: 31px; }
   .brand-word { font-size: 16px; }
   .header-tools { border: 0; padding: 0; gap: 0; margin-left: auto; }
   .language, .theme { min-width: 40px; }
