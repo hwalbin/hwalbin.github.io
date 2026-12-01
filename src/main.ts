@@ -26,6 +26,7 @@
     "flagClose": "Close",
     "skip": "Skip to content",
     "navAbout": "About",
+    "navMembers": "Members",
     "navResearch": "Research",
     "navActivity": "Activities",
     "hero": "We are Hwalbin, a hacking team competing in international CTFs and researching security vulnerabilities.",
@@ -41,6 +42,7 @@
     "factResearch": "Topics introduced",
     "factResearchValue": "Web · Systems · Reversing · Cryptography",
     "factRecord": "Public records",
+    "membersTitle": "Team members",
     "researchTitle": "Research areas",
     "researchIntro": "Four approaches to understanding security.",
     "webTab": "Web security",
@@ -138,7 +140,7 @@
       element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
     }
     description.content = value === 'en'
-      ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Explore our team, research areas, and competition records.'
+      ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our research areas and competition records.'
       : koreanDescription;
     const label = value === 'en' ? '한국어로 전환' : 'Switch to English';
     languageButton.textContent = value === 'en' ? 'KO' : 'EN';
@@ -483,7 +485,7 @@
 
     for (const section of sections) {
       section.querySelectorAll<HTMLElement>(
-        '.section-heading, .about-layout > .section-label, .about-body > *, .research-layout, .activity-layout > *, .faq-layout > div:first-child, .questions > details'
+        '.section-heading, .about-layout > .section-label, .about-body > *, .member-grid, .research-layout, .activity-layout > *, .faq-layout > div:first-child, .questions > details'
       ).forEach((item, index) => {
         item.dataset.sectionItem = '';
         item.style.setProperty('--section-order', String(index));
