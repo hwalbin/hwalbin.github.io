@@ -92,8 +92,20 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
 .hero-light { position: absolute; inset: -20%; background: radial-gradient(ellipse at 82% 28%, #d79f6826, transparent 42%); opacity: .65; }
 .hero-mist { position: absolute; width: 160%; height: 64%; left: -30%; bottom: -8%; background: radial-gradient(ellipse at 26% 60%, #c5c6bb26, transparent 45%), radial-gradient(ellipse at 72% 48%, #c5c6bb33, transparent 42%); opacity: .65; }
 .hero-mist-back { bottom: 23%; height: 40%; opacity: .35; }
-.hero-particles { position: absolute; inset: 0; }
+.hero-particles, .hero-code-rain { position: absolute; inset: 0; }
 .scene-particle { position: absolute; left: var(--x); top: 0; width: var(--size); height: var(--size); background: #efa36b; border-radius: 50%; box-shadow: 0 0 9px #e8794d88; opacity: 0; }
+.hero-code-rain { opacity: 0; color: #f3a18a; background: radial-gradient(ellipse at 90% 42%, #371a18a6, transparent 73%); mask-image: linear-gradient(0deg, transparent, #000 19%); }
+.code-stream { position: absolute; inset: 0 auto auto var(--code-x); writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; font: 600 var(--code-size)/1 ui-monospace, monospace; letter-spacing: .11em; opacity: var(--code-alpha); mask-image: linear-gradient(transparent 4%, #000 87%); }
+
+@keyframes code-rain-reveal {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+  36% { opacity: .72; }
+  100% { opacity: 1; clip-path: inset(0); }
+}
+@keyframes code-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(var(--travel)); }
+}
 
 @keyframes scene-drift {
   from { transform: scale(1.015) translate3d(-.3%, 0, 0); }
@@ -135,6 +147,8 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
   :root[data-motion] .hero-light { animation: light-drift 12s ease-in-out infinite alternate; }
   :root[data-motion] .scene-particle { animation: ember-rise var(--duration) linear var(--delay) infinite; }
   :root[data-theme=light][data-motion] .scene-particle { animation-name: leaf-fall; }
+  :root[data-motion] .hero-code-rain { animation: code-rain-reveal 2.4s cubic-bezier(.3, 0, .25, 1) 1.6s both; }
+  :root[data-motion] .code-stream { animation: code-fall var(--code-speed) linear var(--code-delay) infinite; }
   :root[data-motion=running] .panel:not([hidden]) { animation: panel-enter .4s ease-out both; }
   :root[data-motion=running] [data-research-direction=backward] .panel:not([hidden]) { animation-name: panel-return; }
   :root[data-motion=paused] .hero-background,
@@ -160,6 +174,7 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
 [data-theme=light] .hero-light { background: radial-gradient(ellipse at 82% 28%, #ffe8b766, transparent 45%); }
 [data-theme=light] .hero-mist { background: radial-gradient(ellipse at 26% 60%, #fff8e966, transparent 45%), radial-gradient(ellipse at 72% 48%, #fff8e955, transparent 42%); }
 [data-theme=light] .scene-particle { background: #b83e28; border-radius: 2px 80% 2px 80%; box-shadow: none; width: calc(var(--size) * 1.7); height: var(--size); }
+[data-theme=light] .hero-code-rain { color: #742e27; background: radial-gradient(ellipse at 90% 42%, #f3dfc982, transparent 73%); }
 
 /* Each chapter fills the screen, and grows naturally when its content is taller. */
 main > section, footer { scroll-snap-align: start; }
@@ -304,6 +319,7 @@ footer { padding: 38px 0; }
   .hero-bottom { position: static; width: 100%; margin-top: auto; padding: 15px 0 21px; min-height: 82px; align-items: flex-start; flex-direction: column; gap: 4px; font-size: 12px; }
   .hero-bottom a { min-height: 36px; }
   .hero-atmosphere { mask-image: linear-gradient(90deg, transparent, #0008 55%, #000); }
+  .code-stream:nth-child(even) { display: none; }
   .content { padding: 64px 0; }
   .section-label { gap: 14px; }
   .section-label h2 { font-size: 29px; }

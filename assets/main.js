@@ -339,6 +339,7 @@
     function setupMotion() {
         const hero = required('.hero');
         const particleLayer = required('.hero-particles');
+        const codeLayer = required('.hero-code-rain');
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
         const entrances = new Set();
         let heroVisible = true;
@@ -366,6 +367,21 @@
             particles.append(particle);
         }
         particleLayer.append(particles);
+        const streams = document.createDocumentFragment();
+        const codeLines = ['0x4857414C42494E', 'while(1){scan();}', 'SHA256::7B4E29AF', '10110010::01101001', 'return{ok:true}', 'HWALBIN::0x1F90', 'byte[16]=>0xFF', '0b01101100^0111'];
+        const streamCount = 20;
+        for (let index = 0; index < streamCount; index += 1) {
+            const stream = document.createElement('span');
+            stream.className = 'code-stream';
+            stream.textContent = codeLines[(index * 3) % codeLines.length];
+            stream.style.setProperty('--code-x', `${12 + (index + Math.random() * .55) * 4.4}%`);
+            stream.style.setProperty('--code-speed', `${7 + Math.random() * 10}s`);
+            stream.style.setProperty('--code-delay', `${-Math.random() * 16}s`);
+            stream.style.setProperty('--code-size', `${10 + Math.random() * 4}px`);
+            stream.style.setProperty('--code-alpha', `${.34 + Math.random() * .41}`);
+            streams.append(stream);
+        }
+        codeLayer.append(streams);
         function paintScene() {
             frame = 0;
             if (!sceneRunning())
