@@ -42,7 +42,6 @@
         "membersTitle": "Team members",
         "membersIntro": "Meet the team behind Hwalbin, working across different areas of security.",
         "memberSpecialty": "Specialty",
-        "memberAffiliation": "Affiliation",
         "memberUnlisted": "Unlisted",
         "researchTitle": "Research areas",
         "researchIntro": "Four approaches to understanding security.",

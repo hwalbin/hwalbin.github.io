@@ -234,6 +234,7 @@ main > section { scroll-snap-stop: always; }
   color: var(--member-muted);
   font-size: 1rem;
 }
+.member-icons { position: absolute; }
 .member-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -243,8 +244,9 @@ main > section { scroll-snap-stop: always; }
   list-style: none;
 }
 .member-card {
+  position: relative;
   min-width: 0;
-  min-height: 174px;
+  min-height: 152px;
   padding: 24px;
   border: 1px solid var(--member-line);
   border-radius: 10px;
@@ -273,20 +275,51 @@ main > section { scroll-snap-stop: always; }
   color: var(--member-muted);
   font: 500 .875rem/1 ui-monospace, monospace;
 }
+.member-portfolio[href]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.member-card:has(.member-portfolio[href]:hover) {
+  border-color: var(--member-muted);
+}
+.member-portfolio[href]:focus-visible {
+  outline: none;
+}
+.member-portfolio[href]:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.member-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
 .member-details {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
   color: var(--member-muted);
   font-size: .875rem;
 }
-.member-details > div {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-}
 .member-details dt { flex: none; }
 .member-details dd { margin: 0; }
+.member-github {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--member-muted);
+}
+.member-github svg { width: 22px; height: 22px; }
+.member-github:not([href]) { opacity: .65; pointer-events: none; }
+.member-github[href] { position: relative; z-index: 1; color: inherit; }
+.member-github[href]:hover { color: var(--accent); }
 .research { background: var(--surface); }
 .research[data-research-scroll] { display: grid; align-items: initial; padding: 0; scroll-snap-align: none; scroll-snap-stop: normal; }
 .research-scene, .research-track { grid-area: 1 / 1; }
