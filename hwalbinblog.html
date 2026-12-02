@@ -399,17 +399,11 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
 [data-theme=light] .cover-code { color: #81372a; }
 .cover-code .code-stream { height: 100%; width: 1.1em; writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; font: 600 clamp(11px, .95vw, 14px)/1.1 var(--mono); letter-spacing: .09em; opacity: .78; mask-image: linear-gradient(transparent, #000 7em); }
 .cover-code .code-stream:nth-child(3n) { opacity: .54; }
-.code-toggle { display: none; position: absolute; z-index: 2; right: var(--gutter); bottom: 14px; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--field-line); background: var(--bg); color: var(--ink); }
-.code-toggle:hover { color: var(--accent); }
-.code-toggle .icon { width: 17px; }
-.code-toggle .play-icon, [data-code-paused] .code-toggle .pause-icon { display: none; }
-[data-code-paused] .code-toggle .play-icon { display: inline-block; }
 @keyframes cover-code-fall { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 @media (prefers-reduced-motion: no-preference) {
   .has-router .cover-code { display: flex; }
-  .has-router .code-toggle { display: inline-flex; }
   .cover-code .code-stream { animation: cover-code-fall var(--duration) linear var(--delay) infinite; }
-  [data-code-paused] .cover-code .code-stream, .cover[data-offscreen] .code-stream { animation-play-state: paused; }
+  .cover[data-offscreen] .code-stream { animation-play-state: paused; }
 }
 @media (max-width: 600px) {
   .cover-code { left: 46%; }
@@ -433,8 +427,6 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
   <symbol id="i-rss" viewBox="0 0 24 24"><circle cx="5" cy="18.5" r="1" fill="currentColor"/><path d="M4.5 10a9.5 9.5 0 0 1 9.5 9.5M4.5 4a15.5 15.5 0 0 1 15.5 15.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
 </svg>
 <template id="cover-streams">
   <span class="code-stream" style="--duration:12s; --delay:-6s">0x4857414C42494E</span>
@@ -502,7 +494,6 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
           <p class="cover-copy">보안 공지와 CTF 풀이를 담은 활빈당의 노트.</p>
           <a class="cover-link" href="#/posts/java4shell-2026">최신 글 읽기 <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-up-right"></use></svg></a>
         </div>
-        <button type="button" class="code-toggle" aria-label="코드 애니메이션 일시 정지" data-pause="코드 애니메이션 일시 정지" data-play="코드 애니메이션 재생"><svg class="icon pause-icon" aria-hidden="true" focusable="false"><use href="#i-pause"></use></svg><svg class="icon play-icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg></button>
       </section>
       <section class="wrap archive" aria-labelledby="articles-ko">
         <div class="archive-heading">
@@ -754,7 +745,6 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
           <p class="cover-copy">Security and CTF notes by Hwalbindang.</p>
           <a class="cover-link" href="#/en/posts/java4shell-2026">Read latest article <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-up-right"></use></svg></a>
         </div>
-        <button type="button" class="code-toggle" aria-label="Pause code animation" data-pause="Pause code animation" data-play="Play code animation"><svg class="icon pause-icon" aria-hidden="true" focusable="false"><use href="#i-pause"></use></svg><svg class="icon play-icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg></button>
       </section>
       <section class="wrap archive" aria-labelledby="articles-en">
         <div class="archive-heading">
@@ -985,16 +975,6 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
     for (const cover of document.querySelectorAll('.cover')) coverVisibility.observe(cover);
   }
 
-  function setCodePaused(paused) {
-    root.toggleAttribute('data-code-paused', paused);
-    for (const button of document.querySelectorAll('.code-toggle')) {
-      const label = paused ? button.dataset.play : button.dataset.pause;
-      button.setAttribute('aria-label', label);
-      button.title = label;
-    }
-  }
-  setCodePaused(preference('hwalbin-code-paused') === 'true');
-
   function normalize(value) {
     return value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
   }
@@ -1137,12 +1117,6 @@ html:not(.has-router) body:not(:has(:target)) .edition[lang="ko"] .static-contro
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest('button');
-    if (button?.matches('.code-toggle')) {
-      const paused = !root.hasAttribute('data-code-paused');
-      setCodePaused(paused);
-      preference('hwalbin-code-paused', String(paused));
-      return;
-    }
     if (button?.matches('.theme')) {
       const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
       setTheme(theme);
