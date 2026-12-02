@@ -14,12 +14,14 @@
   const themeButton = required<HTMLButtonElement>('.theme');
   const menuButton = required<HTMLButtonElement>('.menu');
   const nav = required<HTMLElement>('.nav');
+  const blogLinks = document.querySelectorAll<HTMLAnchorElement>('[data-blog-link]');
   const languageButton = required<HTMLButtonElement>('.language');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const description = required<HTMLMetaElement>('meta[name="description"]');
   const themeColor = required<HTMLMetaElement>('meta[name="theme-color"]');
   const favicon = required<HTMLLinkElement>('link[rel="icon"]');
   const darkLogo = favicon.href;
+  const lightLogo = new URL('./assets/hwalbin-h-black.png', document.baseURI).href;
   const brandLogos = document.querySelectorAll<HTMLImageElement>('img.brand-symbol');
   const koreanDescription = description.content;
 
@@ -45,6 +47,7 @@
     "factResearch": "Topics introduced",
     "factResearchValue": "Web · Systems · Reversing · Cryptography · Vulnerability research",
     "factRecord": "Public records",
+    "recordBlog": "Hwalbin Blog",
     "membersTitle": "Team members",
     "membersIntro": "Meet the team behind Hwalbin, working across different areas of security.",
     "memberLeader": "Team lead",
@@ -74,10 +77,13 @@
     "featuredDesc": "An international online CTF.<br>We scored 1,907 points in the official results on CTFtime.",
     "resultLink": "View competition results",
     "recentRecords": "Competition history",
-    "l3m0nRank": "2nd place",
-    "hackluRank": "24th place",
-    "hitconRank": "13th place",
-    "faustRank": "60th place",
+    "playersLabel": "Players:",
+    "yearPicker": "Competition year",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "yearSuffix": "",
+    "emptyYear": "No competitions have been recorded for this year yet.",
+    "moreRecords": "Show more competitions",
     "recordSource": "Placements provided by the team",
     "faqTitle": "Frequently asked questions",
     "faqIntro": "About the team and our activities.",
@@ -95,7 +101,7 @@
     "navLabel": "Main navigation",
     "researchLabel": "Research areas",
     "ctfLabel": "CTFtime team profile (opens in a new tab)",
-    "historyLabel": "View Hwalbin’s activity on CTFtime (opens in a new tab)"
+    "historyLabel": "All records on CTFtime (opens in a new tab)"
   } as const satisfies Record<string, string>;
 
   type TranslationKey = keyof typeof english;
@@ -105,9 +111,9 @@
     throw new Error(`Missing translation: ${key ?? '(empty key)'}`);
   }
 
-  const localizedContent = Array.from(document.querySelectorAll<HTMLElement>('[data-i18n]'), element => ({
+  const localizedContent = Array.from(document.querySelectorAll<HTMLElement>('[data-i18n], [data-en]'), element => ({
     element,
-    key: translationKey(element.dataset.i18n),
+    englishCopy: element.dataset.en ?? english[translationKey(element.dataset.i18n)],
     korean: element.innerHTML,
   }));
   const localizedLabels = Array.from(document.querySelectorAll<HTMLElement>('[data-i18n-label]'), element => {
@@ -128,13 +134,13 @@
 
   function setTheme(value: Theme): void {
     currentTheme = value;
-    if (root.dataset.theme !== value) {
-      const logo = value === 'dark' ? darkLogo : './assets/hwalbin-h-black.png';
+    root.dataset.theme = value;
+    const dark = value === 'dark';
+    const logo = dark ? darkLogo : lightLogo;
+    if (favicon.href !== logo) {
       for (const image of brandLogos) image.src = logo;
       favicon.href = logo;
-      root.dataset.theme = value;
     }
-    const dark = value === 'dark';
     const label = language === 'en'
       ? (dark ? 'Switch to light theme' : 'Switch to dark theme')
       : (dark ? '밝은 테마로 전환' : '어두운 테마로 전환');
@@ -148,8 +154,9 @@
     language = value;
     if (root.lang !== value) {
       root.lang = value;
-      for (const { element, key, korean } of localizedContent) {
-        element.innerHTML = value === 'en' ? english[key] : korean;
+      for (const link of blogLinks) link.hash = value === 'en' ? '/en' : '/';
+      for (const { element, englishCopy, korean } of localizedContent) {
+        element.innerHTML = value === 'en' ? englishCopy : korean;
       }
       for (const { element, key, korean } of localizedLabels) {
         element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
@@ -331,6 +338,83 @@
   }
   setupResearchScroll();
 
+  function setupCompetitionYears(): void {
+    const picker = required<HTMLElement>('#activity .year-picker');
+    const yearLabel = required<HTMLElement>('#activity .selected-year');
+    const previous = required<HTMLButtonElement>('#activity .year-prev');
+    const next = required<HTMLButtonElement>('#activity .year-next');
+    const feature = required<HTMLElement>('#activity .featured-activity');
+    const archive = required<HTMLElement>('#activity .activity-archive');
+    const list = required<HTMLOListElement>('#competition-list');
+    const more = required<HTMLButtonElement>('#activity .more-records');
+    const empty = required<HTMLElement>('#activity .activity-empty');
+    const byYear = new Map<number, HTMLLIElement[]>();
+    const batchSize = 6;
+
+    function yearOf(record: Element): number {
+      const time = record.querySelector('time');
+      return Number.parseInt(time?.dateTime || time?.textContent || '', 10);
+    }
+
+    const featuredYear = yearOf(feature);
+    if (!Number.isFinite(featuredYear)) return;
+    for (const item of list.querySelectorAll<HTMLLIElement>(':scope > li')) {
+      const year = yearOf(item);
+      if (!Number.isFinite(year)) return;
+      const entries = byYear.get(year) ?? [];
+      entries.push(item);
+      byYear.set(year, entries);
+    }
+    const first = Math.min(2026, featuredYear, ...byYear.keys());
+    let year = Math.max(featuredYear, ...byYear.keys());
+    const last = Math.max(2028, year);
+    let entries: HTMLLIElement[] = [];
+    let shown = 0;
+
+    function appendBatch(): void {
+      const batch = entries.slice(shown, shown + batchSize);
+      list.append(...batch);
+      shown += batch.length;
+      more.hidden = shown === entries.length;
+    }
+
+    function selectYear(value: number): void {
+      if (value < first || value > last) return;
+      year = value;
+      const focused = document.activeElement;
+      yearLabel.textContent = String(year);
+      previous.disabled = year === first;
+      next.disabled = year === last;
+      entries = byYear.get(year) ?? [];
+      list.replaceChildren();
+      shown = 0;
+      appendBatch();
+      feature.hidden = year !== featuredYear;
+      archive.hidden = entries.length === 0;
+      empty.hidden = !feature.hidden || !archive.hidden;
+      if (focused === previous && previous.disabled) next.focus({ preventScroll: true });
+      if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    }
+
+    previous.addEventListener('click', () => selectYear(year - 1));
+    next.addEventListener('click', () => selectYear(year + 1));
+    picker.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      selectYear(year + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    more.addEventListener('click', () => {
+      const firstNew = entries[shown];
+      appendBatch();
+      const target = firstNew.querySelector('a') ?? firstNew;
+      if (target === firstNew) firstNew.tabIndex = -1;
+      target.focus();
+    });
+    selectYear(year);
+    picker.hidden = false;
+  }
+  setupCompetitionYears();
+
   const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
@@ -353,7 +437,7 @@
     const codeLayer = required<HTMLElement>('.hero-code-rain');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const entrances = new Set<Animation>();
-    let heroVisible = true;
+    let heroVisible = !('IntersectionObserver' in window);
     let heroHeight = 1;
     let frame = 0;
     let pointerX = 0;
@@ -364,38 +448,40 @@
     const canMove = (): boolean => !reducedMotion.matches;
     const sceneRunning = (): boolean => canMove() && heroVisible && !document.hidden;
 
-    // CSS animates these small layers on the compositor; no continuous JS loop.
-    const particles = document.createDocumentFragment();
-    const particleCount = window.matchMedia('(max-width: 760px)').matches ? 12 : 24;
-    for (let index = 0; index < particleCount; index += 1) {
-      const particle = document.createElement('i');
-      particle.className = 'scene-particle';
-      particle.style.setProperty('--x', `${24 + Math.random() * 76}%`);
-      particle.style.setProperty('--size', `${1.5 + Math.random() * 3}px`);
-      particle.style.setProperty('--alpha', `${.35 + Math.random() * .45}`);
-      particle.style.setProperty('--sway', `${-50 + Math.random() * 100}px`);
-      particle.style.setProperty('--drift', `${-140 + Math.random() * 220}px`);
-      particle.style.setProperty('--duration', `${10 + Math.random() * 14}s`);
-      particle.style.setProperty('--delay', `${-Math.random() * 24}s`);
-      particles.append(particle);
-    }
-    particleLayer.append(particles);
+    function createAtmosphere(): void {
+      // CSS animates these small layers on the compositor; no continuous JS loop.
+      const particles = document.createDocumentFragment();
+      const particleCount = window.matchMedia('(max-width: 760px)').matches ? 12 : 24;
+      for (let index = 0; index < particleCount; index += 1) {
+        const particle = document.createElement('i');
+        particle.className = 'scene-particle';
+        particle.style.setProperty('--x', `${24 + Math.random() * 76}%`);
+        particle.style.setProperty('--size', `${1.5 + Math.random() * 3}px`);
+        particle.style.setProperty('--alpha', `${.35 + Math.random() * .45}`);
+        particle.style.setProperty('--sway', `${-50 + Math.random() * 100}px`);
+        particle.style.setProperty('--drift', `${-140 + Math.random() * 220}px`);
+        particle.style.setProperty('--duration', `${10 + Math.random() * 14}s`);
+        particle.style.setProperty('--delay', `${-Math.random() * 24}s`);
+        particles.append(particle);
+      }
+      particleLayer.append(particles);
 
-    const streams = document.createDocumentFragment();
-    const codeLines = ['0x4857414C42494E', 'while(1){scan();}', 'SHA256::7B4E29AF', '10110010::01101001', 'return{ok:true}', 'HWALBIN::0x1F90', 'byte[16]=>0xFF', '0b01101100^0111'];
-    const streamCount = 20;
-    for (let index = 0; index < streamCount; index += 1) {
-      const stream = document.createElement('span');
-      stream.className = 'code-stream';
-      stream.textContent = codeLines[(index * 3) % codeLines.length];
-      stream.style.setProperty('--code-x', `${12 + (index + Math.random() * .55) * 4.4}%`);
-      stream.style.setProperty('--code-speed', `${7 + Math.random() * 10}s`);
-      stream.style.setProperty('--code-delay', `${-Math.random() * 16}s`);
-      stream.style.setProperty('--code-size', `${10 + Math.random() * 4}px`);
-      stream.style.setProperty('--code-alpha', `${.34 + Math.random() * .41}`);
-      streams.append(stream);
+      const streams = document.createDocumentFragment();
+      const codeLines = ['0x4857414C42494E', 'while(1){scan();}', 'SHA256::7B4E29AF', '10110010::01101001', 'return{ok:true}', 'HWALBIN::0x1F90', 'byte[16]=>0xFF', '0b01101100^0111'];
+      const streamCount = 20;
+      for (let index = 0; index < streamCount; index += 1) {
+        const stream = document.createElement('span');
+        stream.className = 'code-stream';
+        stream.textContent = codeLines[(index * 3) % codeLines.length];
+        stream.style.setProperty('--code-x', `${12 + (index + Math.random() * .55) * 4.4}%`);
+        stream.style.setProperty('--code-speed', `${7 + Math.random() * 10}s`);
+        stream.style.setProperty('--code-delay', `${-Math.random() * 16}s`);
+        stream.style.setProperty('--code-size', `${10 + Math.random() * 4}px`);
+        stream.style.setProperty('--code-alpha', `${.34 + Math.random() * .41}`);
+        streams.append(stream);
+      }
+      codeLayer.append(streams);
     }
-    codeLayer.append(streams);
 
     function paintScene(): void {
       frame = 0;
@@ -419,6 +505,7 @@
         cancelAnimationFrame(frame);
         frame = 0;
       } else {
+        if (!codeLayer.childElementCount) createAtmosphere();
         queueScene();
       }
       if (!canMove() || document.hidden) entrances.forEach(animation => animation.finish());
