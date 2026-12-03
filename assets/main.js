@@ -98,6 +98,7 @@
         "navLabel": "Main navigation",
         "researchLabel": "Research areas",
         "ctfLabel": "CTFtime team profile (opens in a new tab)",
+        "githubOrgLabel": "Hwalbin GitHub organization (opens in a new tab)",
         "historyLabel": "All records on CTFtime (opens in a new tab)"
     };
     function translationKey(key) {
