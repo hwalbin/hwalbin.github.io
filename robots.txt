@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /vault/flag.txt
+Sitemap: https://hwalbin.team/sitemap.xml
 
 # A tempting path, but a dead end.
 # The real door is the HWALBINDANG logo. Knock five times.
