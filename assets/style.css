@@ -11,6 +11,10 @@
   --text: #f3f0e9;
   --muted: #b1aea6;
   --line: #353530;
+  --card-border: #303030;
+  --card-muted: #a3a3a3;
+  --card-text: #ebebeb;
+  --card-radius: 10px;
   --accent: #f06b5e;
   --solid: #b9342b;
   --hover: #a52d25;
@@ -28,6 +32,9 @@
   --text: #20201d;
   --muted: #65625b;
   --line: #cec9bd;
+  --card-border: var(--line);
+  --card-muted: var(--muted);
+  --card-text: var(--text);
   --accent: #a82d24;
   --solid: #b9342b;
   --selected: #e6d9d0;
@@ -81,8 +88,8 @@ h1 { display: flex; align-items: flex-start; gap: 22px; margin: 0 0 18px -8px; f
 .actions { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
 .button { display: inline-flex; align-items: center; justify-content: space-between; gap: 36px; min-height: 54px; padding: 13px 22px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 15px; font-weight: 500; transition: background .18s, border-color .18s; }
 .button:hover { border-color: var(--accent); }
-.button.primary { min-width: 168px; background: var(--solid); border-color: var(--solid); color: #fff9f2; }
-.button.primary:hover { background: var(--hover); border-color: var(--hover); }
+.button.primary { min-width: 168px; background: var(--solid); color: #fff9f2; }
+.button.primary:hover { background: var(--hover); }
 .text-link { display: inline-flex; min-height: 44px; align-items: center; gap: 18px; font-size: 14px; transition: color .18s; }
 .text-link:hover { color: var(--accent); }
 .hero .text-link:hover { color: #f28b7d; }
@@ -217,18 +224,13 @@ main > section { scroll-snap-stop: always; }
 .inline-link { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line); }
 .inline-link:hover { color: var(--accent); text-decoration-color: currentColor; }
 #members {
-  --member-line: #303030;
   --member-avatar-bg: #191919;
-  --member-muted: #a3a3a3;
   background: #121212;
-  color: #ebebeb;
+  color: var(--card-text);
 }
 [data-theme=light] #members {
-  --member-line: var(--line);
   --member-avatar-bg: var(--surface);
-  --member-muted: var(--muted);
   background: var(--bg);
-  color: var(--text);
 }
 #members .members-heading {
   display: block;
@@ -237,8 +239,8 @@ main > section { scroll-snap-stop: always; }
 #members .members-heading > p {
   margin-top: 16px;
   padding-top: 7px;
-  border-top: 1px solid var(--member-line);
-  color: var(--member-muted);
+  border-top: 1px solid var(--card-border);
+  color: var(--card-muted);
   font-size: 1rem;
 }
 .member-icons { position: absolute; }
@@ -250,13 +252,15 @@ main > section { scroll-snap-stop: always; }
   padding: 0;
   list-style: none;
 }
+.member-card, .button.primary, .year-picker button {
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+}
 .member-card {
   position: relative;
   min-width: 0;
   min-height: 152px;
   padding: 24px;
-  border: 1px solid var(--member-line);
-  border-radius: 10px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -284,25 +288,25 @@ main > section { scroll-snap-stop: always; }
   flex: none;
   width: 48px;
   aspect-ratio: 1;
-  border: 1px solid var(--member-line);
+  border: 1px solid var(--card-border);
   border-radius: 50%;
   background: var(--member-avatar-bg);
-  color: var(--member-muted);
+  color: var(--card-muted);
   font: 500 .875rem/1 ui-monospace, monospace;
 }
 .member-portfolio::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 10px;
+  border-radius: var(--card-radius);
 }
-.member-card:has(.member-portfolio:hover) {
-  border-color: var(--member-muted);
+.member-card:has(.member-portfolio:hover), .button.primary:hover, .year-picker button:enabled:hover {
+  border-color: var(--card-muted);
 }
 .member-portfolio:focus-visible {
   outline: none;
 }
-.member-portfolio:focus-visible::after {
+.member-portfolio:focus-visible::after, .button.primary:focus-visible, .year-picker button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -318,7 +322,7 @@ main > section { scroll-snap-stop: always; }
   align-items: baseline;
   gap: 12px;
   margin: 0;
-  color: var(--member-muted);
+  color: var(--card-muted);
   font-size: .875rem;
 }
 .member-details dt { flex: none; }
@@ -364,8 +368,7 @@ main > section { scroll-snap-stop: always; }
 .activity-navigation { display: grid; justify-items: end; gap: 4px; }
 .year-picker { display: inline-grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 5px; }
 .year-picker output { min-width: 5.5ch; text-align: center; color: var(--text); font-size: 21px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.year-picker button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); background: transparent; font-size: 19px; line-height: 1; }
-.year-picker button:enabled:hover { border-color: var(--accent); color: var(--accent); }
+.year-picker button { width: 44px; height: 44px; padding: 0; background: transparent; color: var(--card-text); font-size: 19px; line-height: 1; }
 .year-picker button:disabled { color: var(--muted); opacity: .38; cursor: default; }
 .activity-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 64px; }
 .activity-layout:has(> .featured-activity[hidden]), .activity-layout:has(> .activity-archive[hidden]) { grid-template-columns: minmax(0, 1fr); }

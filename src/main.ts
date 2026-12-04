@@ -368,9 +368,16 @@
       entries.push(item);
       byYear.set(year, entries);
     }
-    const first = Math.min(2026, featuredYear, ...byYear.keys());
-    let year = Math.max(featuredYear, ...byYear.keys());
-    const last = Math.max(2028, year);
+    // Read Korean Standard Time with UTC getters, independent of the visitor's time zone.
+    function kstNow(): Date {
+      return new Date(Date.now() + 9 * 60 * 60 * 1000);
+    }
+
+    let calendarYear = kstNow().getUTCFullYear();
+    let year = calendarYear;
+    let first = Math.min(2026, calendarYear, featuredYear, ...byYear.keys());
+    let last = Math.max(2028, calendarYear, featuredYear, ...byYear.keys());
+    let midnightTimer = 0;
     let entries: HTMLLIElement[] = [];
     let shown = 0;
 
@@ -381,13 +388,19 @@
       more.hidden = shown === entries.length;
     }
 
+    function updateYearButtons(): void {
+      const focused = document.activeElement;
+      previous.disabled = year === first;
+      next.disabled = year === last;
+      if (focused === previous && previous.disabled) next.focus({ preventScroll: true });
+      if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    }
+
     function selectYear(value: number): void {
       if (value < first || value > last) return;
       year = value;
-      const focused = document.activeElement;
       yearLabel.textContent = String(year);
-      previous.disabled = year === first;
-      next.disabled = year === last;
+      updateYearButtons();
       entries = byYear.get(year) ?? [];
       list.replaceChildren();
       shown = 0;
@@ -395,8 +408,22 @@
       feature.hidden = year !== featuredYear;
       archive.hidden = entries.length === 0;
       empty.hidden = !feature.hidden || !archive.hidden;
-      if (focused === previous && previous.disabled) next.focus({ preventScroll: true });
-      if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    }
+
+    function syncCalendarYear(): void {
+      const now = kstNow();
+      const newYear = now.getUTCFullYear();
+      if (newYear !== calendarYear) {
+        const wasViewingCurrentYear = year === calendarYear;
+        calendarYear = newYear;
+        first = Math.min(first, newYear);
+        last = Math.max(last, newYear);
+        if (wasViewingCurrentYear) selectYear(newYear);
+        else updateYearButtons();
+      }
+      const nextMidnight = Date.UTC(newYear, now.getUTCMonth(), now.getUTCDate() + 1);
+      window.clearTimeout(midnightTimer);
+      midnightTimer = window.setTimeout(syncCalendarYear, nextMidnight - now.getTime());
     }
 
     previous.addEventListener('click', () => selectYear(year - 1));
@@ -414,6 +441,11 @@
       target.focus();
     });
     selectYear(year);
+    syncCalendarYear();
+    window.addEventListener('pageshow', syncCalendarYear);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncCalendarYear();
+    });
     picker.hidden = false;
   }
   setupCompetitionYears();
