@@ -23,6 +23,7 @@
   const darkLogo = favicon.href;
   const lightLogo = new URL('./assets/hwalbin-h-black.png', document.baseURI).href;
   const brandLogos = document.querySelectorAll<HTMLImageElement>('img.brand-symbol');
+  const koreanTitle = document.title;
   const koreanDescription = description.content;
 
   const english = {
@@ -163,6 +164,7 @@
         element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
       }
     }
+    document.title = value === 'en' ? 'Hwalbin | CTF Team and Security Research' : koreanTitle;
     description.content = value === 'en'
       ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our research areas and competition records.'
       : koreanDescription;
