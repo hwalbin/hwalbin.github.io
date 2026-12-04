@@ -11,7 +11,7 @@ npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-브라우저에서 http://127.0.0.1:8000/ 을 엽니다. `src/main.ts`가 원본이며, 컴파일 결과 `assets/main.js`도 저장소에 함께 관리합니다. 정적 호스팅에는 `index.html`, `hwalbinblog.html`, `robots.txt`, **`assets` 폴더 전체**가 필요합니다. 별도 서버 API나 프레임워크는 사용하지 않습니다.
+브라우저에서 http://127.0.0.1:8000/ 을 엽니다. `src/main.ts`가 원본이며, 컴파일 결과 `assets/main.js`도 저장소에 함께 관리합니다. 정적 호스팅에는 `index.html`, `robots.txt`, **`assets` 폴더 전체**가 필요합니다. 별도 서버 API나 프레임워크는 사용하지 않습니다.
 
 ## 구성과 디자인
 

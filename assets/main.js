@@ -12,7 +12,6 @@
     const themeButton = required('.theme');
     const menuButton = required('.menu');
     const nav = required('.nav');
-    const blogLinks = document.querySelectorAll('[data-blog-link]');
     const languageButton = required('.language');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const description = required('meta[name="description"]');
@@ -45,7 +44,6 @@
         "factResearch": "Topics introduced",
         "factResearchValue": "Web · Systems · Reversing · Cryptography · Vulnerability research",
         "factRecord": "Public records",
-        "recordBlog": "Hwalbin Blog",
         "membersTitle": "Team members",
         "membersIntro": "Meet the team behind Hwalbin, working across different areas of security.",
         "memberLeader": "Team lead",
@@ -148,8 +146,6 @@
         language = value;
         if (root.lang !== value) {
             root.lang = value;
-            for (const link of blogLinks)
-                link.hash = value === 'en' ? '/en' : '/';
             for (const { element, englishCopy, korean } of localizedContent) {
                 element.innerHTML = value === 'en' ? englishCopy : korean;
             }
