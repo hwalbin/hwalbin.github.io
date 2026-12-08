@@ -3,6 +3,12 @@
 (() => {
   type Language = 'ko' | 'en';
   type Theme = 'dark' | 'light';
+  const ctftimeTeamId = 304129;
+  const ctftimeDataUrl = 'https://raw.githubusercontent.com/hwalbin/hwalbin.github.io/ctftime-data/';
+
+  function positiveInteger(value: unknown): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+  }
 
   function required<T extends Element>(selector: string): T {
     const element = document.querySelector<T>(selector);
@@ -32,7 +38,6 @@
     "skip": "Skip to content",
     "navAbout": "About",
     "navMembers": "Members",
-    "navResearch": "Research",
     "navActivity": "Activities",
     "hero": "We are Hwalbin, a hacking team competing in international CTFs and researching security vulnerabilities.",
     "heroFootnote": "International CTFs · Security research · Bug bounties",
@@ -51,30 +56,24 @@
     "membersIntro": "Meet the team behind Hwalbin, working across different areas of security.",
     "memberLeader": "Team lead",
     "memberSpecialty": "Specialty",
-    "researchTitle": "Research areas",
-    "researchIntro": "Five approaches to understanding security.",
-    "webTab": "Web security",
-    "systemTab": "System security",
-    "reverseTab": "Reverse engineering",
-    "cryptoTab": "Cryptography",
-    "webHeading": "From service behavior to vulnerabilities.",
-    "webDesc": "Web security analyzes HTTP traffic, authentication, authorization, and browser and server behavior. It examines vulnerabilities in how services process input and exchange data.",
-    "systemHeading": "Follow memory and execution flow.",
-    "systemDesc": "System security analyzes memory structures, operating systems, and program execution. It examines the causes of memory vulnerabilities and the defenses that prevent them.",
-    "reverseHeading": "Read program behavior from binaries.",
-    "reverseDesc": "Reverse engineering analyzes compiled programs to understand their logic and data flow. Assembly and debugging reveal program behavior without source code.",
-    "cryptoHeading": "Examine cryptographic design and implementation.",
-    "cryptoDesc": "Cryptography examines the mathematics behind cryptographic algorithms and protocols, including vulnerabilities caused by gaps between design assumptions and implementation.",
-    "vulnTab": "Vulnerability research",
-    "vulnHeading": "We study the causes of newly disclosed vulnerabilities.",
-    "vulnDesc": "We review recent security advisories and patches to understand what went wrong and how it was fixed. We also aim to discover new vulnerabilities. We use those findings to build tools that help developers catch similar flaws during development.",
     "activityTitle": "Activity records",
+    "rankingTitle": "CTFtime team ranking",
+    "rankingChecked": "Last checked",
+    "rankingWorld": "World rank",
+    "rankingKorea": "Korea rank",
+    "rankingPoints": "Rating points",
+    "rankingLink": "View ranking on CTFtime",
     "internationalCTF": "International CTF",
     "hwalbinDebut": "Hwalbin’s debut",
     "featuredRank": "10<span>th</span>",
     "featuredTotal": "out of 608 teams",
     "featuredDesc": "An international online CTF.<br>We scored 1,907 points in the official results on CTFtime.",
-    "resultLink": "View competition results",
+    "standingsTitle": "ASIS standings",
+    "standingsCaption": "Top 10 teams on CTFtime",
+    "standingsRank": "Rank",
+    "standingsTeam": "Team",
+    "standingsPoints": "CTF points",
+    "resultLink": "View full standings",
     "recentRecords": "Competition history",
     "playersLabel": "Players:",
     "yearPicker": "Competition year",
@@ -83,13 +82,14 @@
     "yearSuffix": "",
     "emptyYear": "No competitions have been recorded for this year yet.",
     "moreRecords": "Show more competitions",
-    "recordSource": "Placements provided by the team",
+    "closeRecords": "Show fewer competitions",
+    "recordSource": "Placements from Hwalbin and CTFtime",
     "faqTitle": "Frequently asked questions",
     "faqIntro": "About the team and our activities.",
     "faqTeamQ": "What kind of team is Hwalbin?",
     "faqTeamA": "We are a hacking team that competes in international CTFs, researches security vulnerabilities, and participates in bug bounty programs.",
     "faqFieldsQ": "Which fields do you explore?",
-    "faqFieldsA": "This page introduces web security, system security, reverse engineering, cryptography, and vulnerability research. Select a research tab to read about each area.",
+    "faqFieldsA": "We study web security, system security, reverse engineering, cryptography, and vulnerabilities.",
     "faqJoinQ": "Can I apply to join the team?",
     "faqJoinA": "Yes. We plan to recruit new members once a year.",
     "faqRecordQ": "Where can I find competition records?",
@@ -98,7 +98,6 @@
     "historyLink": "All records on CTFtime",
     "homeLabel": "Hwalbin home",
     "navLabel": "Main navigation",
-    "researchLabel": "Research areas",
     "ctfLabel": "CTFtime team profile (opens in a new tab)",
     "githubOrgLabel": "Hwalbin GitHub organization (opens in a new tab)",
     "historyLabel": "All records on CTFtime (opens in a new tab)"
@@ -116,6 +115,7 @@
     englishCopy: element.dataset.en ?? english[translationKey(element.dataset.i18n)],
     korean: element.innerHTML,
   }));
+  const localizedEventValues = new Map<HTMLElement, Record<Language, string>>();
   const localizedLabels = Array.from(document.querySelectorAll<HTMLElement>('[data-i18n-label]'), element => {
     const korean = element.getAttribute('aria-label');
     if (korean === null) throw new Error('A translated label needs an aria-label');
@@ -157,13 +157,14 @@
       for (const { element, englishCopy, korean } of localizedContent) {
         element.innerHTML = value === 'en' ? englishCopy : korean;
       }
+      for (const [element, copy] of localizedEventValues) element.textContent = copy[value];
       for (const { element, key, korean } of localizedLabels) {
         element.setAttribute('aria-label', value === 'en' ? english[key] : korean);
       }
     }
     document.title = value === 'en' ? 'Hwalbin | CTF Team and Security Research' : koreanTitle;
     description.content = value === 'en'
-      ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our research areas and competition records.'
+      ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our competition records.'
       : koreanDescription;
     const label = value === 'en' ? '한국어로 전환' : 'Switch to English';
     languageButton.textContent = value === 'en' ? 'KO' : 'EN';
@@ -216,129 +217,15 @@
     }
   });
 
-  const tabPanels = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'), tab => {
-    const panelId = tab.getAttribute('aria-controls');
-    const panel = panelId && document.getElementById(panelId);
-    if (!panel) throw new Error(`Missing panel for tab ${tab.id}`);
-    return { tab, panel };
-  });
-  let scrollToResearch: ((index: number) => void) | undefined;
-
-  function activateTab(tab: HTMLButtonElement, focus = false): void {
-    const previous = tabPanels.findIndex(item => item.tab.getAttribute('aria-selected') === 'true');
-    const next = tabPanels.findIndex(item => item.tab === tab);
-    if (next !== previous) {
-      required<HTMLElement>('#research').dataset.researchDirection = next < previous ? 'backward' : 'forward';
-    }
-    for (const item of tabPanels) {
-      const selected = item.tab === tab;
-      item.tab.setAttribute('aria-selected', String(selected));
-      item.tab.tabIndex = selected ? 0 : -1;
-      item.panel.hidden = !selected;
-    }
-    if (focus) tab.focus({ preventScroll: true });
-  }
-
-  tabPanels.forEach(({ tab }, index) => {
-    tab.addEventListener('click', () => {
-      activateTab(tab);
-      scrollToResearch?.(index);
-    });
-    tab.addEventListener('keydown', event => {
-      let next: number | undefined;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % tabPanels.length;
-      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index + tabPanels.length - 1) % tabPanels.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = tabPanels.length - 1;
-      if (next !== undefined) {
-        event.preventDefault();
-        activateTab(tabPanels[next].tab, true);
-        scrollToResearch?.(next);
-      }
-    });
-  });
-
-  function setupResearchScroll(): void {
-    const research = required<HTMLElement>('#research');
-    const header = required<HTMLElement>('.header');
-    const scene = document.createElement('div');
-    scene.className = 'research-scene';
-    scene.append(required<HTMLElement>('#research > .wrap'));
-    const track = document.createElement('div');
-    track.className = 'research-track';
-    track.setAttribute('aria-hidden', 'true');
-    for (let index = 0; index < tabPanels.length; index += 1) {
-      const stop = document.createElement('div');
-      stop.className = 'research-stop';
-      track.append(stop);
-    }
-    research.append(scene, track);
-    research.dataset.researchScroll = '';
-
-    let sceneHeight = 0;
-    let scrollFrame = 0;
-    let sizeFrame = 0;
-    const selectedIndex = (): number => tabPanels.findIndex(({ tab }) => tab.getAttribute('aria-selected') === 'true');
-    const trackStart = (): number => research.getBoundingClientRect().top + window.scrollY - header.offsetHeight;
-
-    function updateResearch(): void {
-      scrollFrame = 0;
-      if (!sceneHeight) return;
-      const progress = window.scrollY - trackStart();
-      const index = Math.max(0, Math.min(tabPanels.length - 1, Math.floor((progress + 2) / sceneHeight)));
-      const previous = selectedIndex();
-      if (index !== previous) {
-        activateTab(tabPanels[index].tab);
-      }
-      // On short screens, let the rest of the current field scroll into view
-      // before the next checkpoint. No wheel or touch input is intercepted.
-      const overflow = Math.max(0, sceneHeight - (window.innerHeight - header.offsetHeight));
-      // The final field already scrolls naturally as its sticky container
-      // reaches the end of the track; applying a shift there would move twice.
-      const shift = index === tabPanels.length - 1 ? 0
-        : Math.max(0, Math.min(overflow, progress - index * sceneHeight));
-      scene.style.setProperty('--research-shift', `${-shift}px`);
-    }
-
-    function measureResearch(): void {
-      sizeFrame = 0;
-      const index = selectedIndex();
-      const previousHeight = sceneHeight;
-      const progress = window.scrollY - trackStart();
-      const withinTrack = previousHeight > 0 && progress >= -2 && progress < previousHeight * tabPanels.length;
-      const localOffset = Math.max(0, progress - index * previousHeight);
-      research.dataset.researchMeasuring = '';
-      sceneHeight = scene.offsetHeight;
-      research.style.setProperty('--research-scene-height', `${sceneHeight}px`);
-      delete research.dataset.researchMeasuring;
-      if (withinTrack && sceneHeight !== previousHeight) {
-        const overflow = Math.max(0, sceneHeight - (window.innerHeight - header.offsetHeight));
-        window.scrollTo({ top: trackStart() + index * sceneHeight + Math.min(localOffset, overflow), behavior: 'instant' });
-      }
-      updateResearch();
-    }
-
-    function queueSize(): void {
-      if (!sizeFrame) sizeFrame = requestAnimationFrame(measureResearch);
-    }
-    window.addEventListener('resize', queueSize, { passive: true });
-    window.addEventListener('scroll', () => {
-      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateResearch);
-    }, { passive: true });
-    new MutationObserver(queueSize).observe(root, { attributes: true, attributeFilter: ['lang'] });
-    document.fonts.ready.then(queueSize);
-    window.addEventListener('pageshow', queueSize);
-    measureResearch();
-    scrollToResearch = index => {
-      // The scene stays in place; direct tab selection changes its checkpoint
-      // immediately, while wheel, touch and keyboard scrolling remain native.
-      window.scrollTo({ top: trackStart() + index * sceneHeight, behavior: 'instant' });
-      updateResearch();
-    };
-  }
-  setupResearchScroll();
-
   function setupCompetitionYears(): void {
+    type CtftimeEvent = {
+      id: number;
+      year: number;
+      name: string;
+      rank: number;
+      points: number;
+    };
+
     const picker = required<HTMLElement>('#activity .year-picker');
     const yearLabel = required<HTMLElement>('#activity .selected-year');
     const previous = required<HTMLButtonElement>('#activity .year-prev');
@@ -347,9 +234,21 @@
     const archive = required<HTMLElement>('#activity .activity-archive');
     const list = required<HTMLOListElement>('#competition-list');
     const more = required<HTMLButtonElement>('#activity .more-records');
+    const close = required<HTMLButtonElement>('#activity .close-records');
     const empty = required<HTMLElement>('#activity .activity-empty');
-    const byYear = new Map<number, HTMLLIElement[]>();
-    const batchSize = 6;
+    const eventTemplate = required<HTMLTemplateElement>('#ctftime-event-template');
+    const manualByYear = new Map<number, HTMLLIElement[]>();
+    const manualEventIds = new Set<number>();
+    const firstAutomaticYear = 2027;
+    const batchSize = 5;
+    const eventsRefreshInterval = 5 * 60 * 1000;
+    const pointsFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
+
+    function addRecord(byYear: Map<number, HTMLLIElement[]>, year: number, item: HTMLLIElement): void {
+      const records = byYear.get(year) ?? [];
+      records.push(item);
+      byYear.set(year, records);
+    }
 
     function yearOf(record: Element): number {
       const time = record.querySelector('time');
@@ -360,10 +259,11 @@
     if (!Number.isFinite(featuredYear)) return;
     for (const item of list.querySelectorAll<HTMLLIElement>(':scope > li')) {
       const year = yearOf(item);
-      if (!Number.isFinite(year)) return;
-      const entries = byYear.get(year) ?? [];
-      entries.push(item);
-      byYear.set(year, entries);
+      if (!Number.isFinite(year)) continue;
+      addRecord(manualByYear, year, item);
+      const url = item.querySelector('a')?.getAttribute('href') ?? '';
+      const eventId = /^https:\/\/ctftime\.org\/event\/(\d+)\/?$/.exec(url);
+      if (eventId) manualEventIds.add(Number(eventId[1]));
     }
     // Read Korean Standard Time with UTC getters, independent of the visitor's time zone.
     function kstNow(): Date {
@@ -372,17 +272,93 @@
 
     let calendarYear = kstNow().getUTCFullYear();
     let year = calendarYear;
-    let first = Math.min(2026, calendarYear, featuredYear, ...byYear.keys());
-    let last = Math.max(2028, calendarYear, featuredYear, ...byYear.keys());
+    let first = Math.min(2026, calendarYear, featuredYear, ...manualByYear.keys());
+    let last = Math.max(2028, calendarYear, featuredYear, ...manualByYear.keys());
     let midnightTimer = 0;
     let entries: HTMLLIElement[] = [];
     let shown = 0;
+    let automaticByYear = new Map<number, HTMLLIElement[]>();
+    let eventsVersion = '';
+    let eventsLoading = false;
+    let eventsCheckedAt = 0;
+
+    function localizeEventValue(element: HTMLElement, copy: Record<Language, string>): void {
+      element.textContent = copy[language];
+      localizedEventValues.set(element, copy);
+    }
+
+    function createCtftimeRecord(event: CtftimeEvent): HTMLLIElement {
+      const item = eventTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      item.querySelector('a')!.href = `https://ctftime.org/event/${event.id}`;
+      const time = item.querySelector('time')!;
+      time.dateTime = time.textContent = String(event.year);
+      item.querySelector('.record-title')!.textContent = event.name;
+      localizeEventValue(item.querySelector<HTMLElement>('.record-rank')!, { ko: `${event.rank}위`, en: `#${event.rank}` });
+      const points = pointsFormat.format(event.points);
+      localizeEventValue(item.querySelector<HTMLElement>('.record-points')!, { ko: `${points}점`, en: `${points} pts` });
+      return item;
+    }
+
+    function refreshCtftimeEvents(): void {
+      if (calendarYear < firstAutomaticYear || year < firstAutomaticYear || document.hidden ||
+          eventsLoading || Date.now() - eventsCheckedAt < eventsRefreshInterval) return;
+      void loadCtftimeEvents();
+    }
+
+    async function loadCtftimeEvents(): Promise<void> {
+      eventsLoading = true;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(`${ctftimeDataUrl}ctftime-events.json`, { signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json() as { teamId?: number; events?: Array<Partial<CtftimeEvent> | null> } | null;
+        if (data?.teamId !== ctftimeTeamId || !Array.isArray(data.events)) return;
+
+        const eventIds = new Set(manualEventIds);
+        const events: CtftimeEvent[] = [];
+        for (const event of data.events) {
+          if (!event || !positiveInteger(event.id) || eventIds.has(event.id) ||
+              !positiveInteger(event.year) || event.year < firstAutomaticYear ||
+              !positiveInteger(event.rank) || typeof event.name !== 'string' || !event.name.trim() ||
+              typeof event.points !== 'number' || !Number.isFinite(event.points) || event.points < 0) continue;
+
+          events.push({ id: event.id, year: event.year, name: event.name, rank: event.rank, points: event.points });
+          eventIds.add(event.id);
+        }
+        const version = JSON.stringify(events);
+        eventsCheckedAt = Date.now();
+        if (version === eventsVersion) return;
+
+        const updatedByYear = new Map<number, HTMLLIElement[]>();
+        localizedEventValues.clear();
+        for (const event of events) {
+          addRecord(updatedByYear, event.year, createCtftimeRecord(event));
+        }
+        const updateSelection = automaticByYear.has(year) || updatedByYear.has(year);
+        automaticByYear = updatedByYear;
+        eventsVersion = version;
+        last = Math.max(year, 2028, calendarYear, featuredYear, ...manualByYear.keys(), ...automaticByYear.keys());
+        updateYearButtons();
+        if (updateSelection) refreshVisibleRecords();
+      } catch {
+        // Keep the last results visible while the next request can retry.
+      } finally {
+        window.clearTimeout(timeout);
+        eventsLoading = false;
+      }
+    }
+
+    function updateRecordButtons(): void {
+      more.hidden = shown === entries.length;
+      close.hidden = shown <= batchSize;
+    }
 
     function appendBatch(): void {
       const batch = entries.slice(shown, shown + batchSize);
       list.append(...batch);
       shown += batch.length;
-      more.hidden = shown === entries.length;
+      updateRecordButtons();
     }
 
     function updateYearButtons(): void {
@@ -393,18 +369,36 @@
       if (focused === next && next.disabled) previous.focus({ preventScroll: true });
     }
 
+    function showRecords(limit: number): void {
+      entries = [...(manualByYear.get(year) ?? []), ...(automaticByYear.get(year) ?? [])];
+      const visible = entries.slice(0, limit);
+      list.replaceChildren(...visible);
+      shown = visible.length;
+      updateRecordButtons();
+      feature.hidden = year !== featuredYear;
+      archive.hidden = entries.length === 0;
+      empty.hidden = !feature.hidden || !archive.hidden;
+    }
+
+    function refreshVisibleRecords(): void {
+      const focused = document.activeElement;
+      const focusHref = focused instanceof HTMLAnchorElement && list.contains(focused) ? focused.href : null;
+      showRecords(Math.max(batchSize, shown));
+      if (focusHref) {
+        const replacements = list.querySelectorAll<HTMLAnchorElement>('.record-entry');
+        Array.from(replacements).find(link => link.href === focusHref)?.focus({ preventScroll: true });
+      } else if (focused === more && more.hidden && !close.hidden) {
+        close.focus({ preventScroll: true });
+      }
+    }
+
     function selectYear(value: number): void {
       if (value < first || value > last) return;
       year = value;
       yearLabel.textContent = String(year);
       updateYearButtons();
-      entries = byYear.get(year) ?? [];
-      list.replaceChildren();
-      shown = 0;
-      appendBatch();
-      feature.hidden = year !== featuredYear;
-      archive.hidden = entries.length === 0;
-      empty.hidden = !feature.hidden || !archive.hidden;
+      showRecords(batchSize);
+      refreshCtftimeEvents();
     }
 
     function syncCalendarYear(): void {
@@ -421,6 +415,7 @@
       const nextMidnight = Date.UTC(newYear, now.getUTCMonth(), now.getUTCDate() + 1);
       window.clearTimeout(midnightTimer);
       midnightTimer = window.setTimeout(syncCalendarYear, nextMidnight - now.getTime());
+      refreshCtftimeEvents();
     }
 
     previous.addEventListener('click', () => selectYear(year - 1));
@@ -432,10 +427,15 @@
     });
     more.addEventListener('click', () => {
       const firstNew = entries[shown];
+      if (!firstNew) return;
       appendBatch();
       const target = firstNew.querySelector('a') ?? firstNew;
       if (target === firstNew) firstNew.tabIndex = -1;
       target.focus();
+    });
+    close.addEventListener('click', () => {
+      selectYear(year);
+      more.focus();
     });
     selectYear(year);
     syncCalendarYear();
@@ -443,9 +443,64 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) syncCalendarYear();
     });
+    window.setInterval(refreshCtftimeEvents, eventsRefreshInterval);
     picker.hidden = false;
   }
   setupCompetitionYears();
+
+  function setupCtftimeRanking(): void {
+    type RankingSnapshot = {
+      teamId: number;
+      year: number;
+      worldRank: number;
+      koreaRank: number;
+      points: number;
+      checkedAt: string;
+    };
+
+    const year = required<HTMLElement>('.ranking-year');
+    const checked = required<HTMLElement>('.ranking-checked');
+    const time = required<HTMLTimeElement>('.ranking-checked time');
+    const metrics = required<HTMLDListElement>('.ranking-metrics');
+    const world = required<HTMLElement>('.ranking-world');
+    const korea = required<HTMLElement>('.ranking-korea');
+    const points = required<HTMLElement>('.ranking-points');
+    const fallback = required<HTMLAnchorElement>('.ranking-fallback');
+    const checkedFormat = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Seoul', dateStyle: 'short',
+    });
+    let latestCheckedAt = 0;
+
+    async function loadRanking(url: string): Promise<void> {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        const data = await response.json() as Partial<RankingSnapshot> | null;
+        if (data?.teamId !== ctftimeTeamId || !positiveInteger(data.year) ||
+            !positiveInteger(data.worldRank) || !positiveInteger(data.koreaRank) ||
+            typeof data.points !== 'number' || !Number.isFinite(data.points) || data.points < 0 ||
+            typeof data.checkedAt !== 'string') return;
+
+        const checkedAt = Date.parse(data.checkedAt);
+        if (!Number.isFinite(checkedAt) || checkedAt <= latestCheckedAt) return;
+        latestCheckedAt = checkedAt;
+        year.textContent = String(data.year);
+        time.dateTime = data.checkedAt;
+        time.textContent = checkedFormat.format(checkedAt);
+        world.textContent = String(data.worldRank);
+        korea.textContent = String(data.koreaRank);
+        points.textContent = data.points.toFixed(3);
+        year.hidden = checked.hidden = metrics.hidden = false;
+        fallback.hidden = true;
+      } catch {
+        // The other snapshot or the CTFtime profile link remains available.
+      }
+    }
+
+    void loadRanking('./assets/ctftime-ranking.json');
+    void loadRanking(`${ctftimeDataUrl}ctftime-ranking.json`);
+  }
+  setupCtftimeRanking();
 
   const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
   if ('IntersectionObserver' in window) {
@@ -612,7 +667,7 @@
 
     for (const section of sections) {
       section.querySelectorAll<HTMLElement>(
-        '.section-heading, .about-layout > .section-label, .about-body > *, .member-grid, .research-layout, .activity-layout > *, .faq-layout > div:first-child, .questions > details'
+        '.section-heading, .about-layout > .section-label, .about-body > *, .member-grid, .activity-layout > *, .faq-layout > div:first-child, .questions > details'
       ).forEach((item, index) => {
         item.dataset.sectionItem = '';
         item.style.setProperty('--section-order', String(index));

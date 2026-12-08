@@ -1,0 +1,68 @@
+name: Refresh CTFtime data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ctftime-ranking.yml
+      - scripts/fetch-ctftime-ranking.py
+      - scripts/fetch-ctftime-events.py
+  schedule:
+    - cron: '17 0 * * *'
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ctftime-ranking
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read Hwalbin's rating from CTFtime
+        id: ranking
+        if: github.event_name != 'schedule' || github.event.schedule == '17 0 * * *'
+        continue-on-error: true
+        run: python3 scripts/fetch-ctftime-ranking.py > "$RUNNER_TEMP/ctftime-ranking.json"
+      - name: Read Hwalbin's competition results from CTFtime
+        id: events
+        continue-on-error: true
+        run: python3 scripts/fetch-ctftime-events.py > "$RUNNER_TEMP/ctftime-events.json"
+      - name: Publish CTFtime JSON
+        if: steps.ranking.outcome == 'success' || steps.events.outcome == 'success'
+        env:
+          RANKING_OUTCOME: ${{ steps.ranking.outcome }}
+          EVENTS_OUTCOME: ${{ steps.events.outcome }}
+        run: |
+          if git ls-remote --exit-code origin refs/heads/ctftime-data > /dev/null; then
+            git fetch --depth=1 --no-tags origin refs/heads/ctftime-data:refs/remotes/origin/ctftime-data
+            git switch --create ctftime-data --no-track origin/ctftime-data
+          elif [ "$?" -eq 2 ]; then
+            git switch --orphan ctftime-data
+          else
+            exit 1
+          fi
+
+          if [ "$RANKING_OUTCOME" = 'success' ]; then
+            install -m 0644 "$RUNNER_TEMP/ctftime-ranking.json" ctftime-ranking.json
+            git add ctftime-ranking.json
+          fi
+          if [ "$EVENTS_OUTCOME" = 'success' ]; then
+            install -m 0644 "$RUNNER_TEMP/ctftime-events.json" ctftime-events.json
+            git add ctftime-events.json
+          fi
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Refresh CTFtime data'
+          git push origin HEAD:refs/heads/ctftime-data
+      - name: Report failed fetches
+        if: steps.ranking.outcome == 'failure' || steps.events.outcome == 'failure'
+        run: exit 1
