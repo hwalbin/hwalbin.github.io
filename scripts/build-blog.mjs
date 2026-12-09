@@ -34,12 +34,19 @@ function readPost(file, topic) {
   posts.set(route, { slug, date, lang, route, topic, title, content });
 }
 
+function removeTemplateNode(node) {
+  if (!node) return;
+  const indent = node.previousSibling;
+  if (indent?.nodeType === 3 && !indent.textContent.trim()) indent.remove();
+  node.remove();
+}
+
 function addArticle(edition, post, topicPanel) {
   const { content, date, lang, route, slug, title } = post;
   const otherRoute = (lang === 'ko' ? '/en' : '') + '/posts/' + slug;
   const translation = posts.has(otherRoute) ? otherRoute : topicPanel.dataset.translation;
   const article = edition.querySelector('.article-page').cloneNode(true);
-  article.querySelector('[data-redirect]')?.remove();
+  removeTemplateNode(article.querySelector('[data-redirect]'));
   article.id = route;
   article.dataset.collection = slug;
   article.dataset.title = title + ' · ' + edition.querySelector('.cover h1').textContent;
@@ -62,7 +69,7 @@ function addArticle(edition, post, topicPanel) {
     standfirst.replaceChildren(...intro.childNodes);
     intro.remove();
   } else {
-    standfirst.remove();
+    removeTemplateNode(standfirst);
   }
   const body = article.querySelector('.reading-text');
   body.replaceChildren(...content.childNodes);
@@ -76,7 +83,7 @@ function addArticle(edition, post, topicPanel) {
 
   const toc = article.querySelector('.toc');
   const details = toc.querySelector('details');
-  details.querySelectorAll('a').forEach(link => link.remove());
+  details.querySelectorAll('a').forEach(removeTemplateNode);
   const headings = body.querySelectorAll('h2');
   headings.forEach((section, index) => {
     section.id = lang + '-' + slug + '-section-' + (index + 1);
@@ -86,7 +93,7 @@ function addArticle(edition, post, topicPanel) {
     link.textContent = section.textContent;
     details.append(link);
   });
-  if (!headings.length) toc.remove();
+  if (!headings.length) removeTemplateNode(toc);
   edition.querySelector('.feed-view').before(article);
 
   // With scripts disabled these controls follow the visible article via CSS :target.
