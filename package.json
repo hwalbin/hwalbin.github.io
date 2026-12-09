@@ -2,10 +2,12 @@
   "name": "hwalbin-site",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-blog.mjs",
     "check": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "linkedom": "^0.18.15",
+    "markdown-it": "^15.0.3",
     "typescript": "^5.9.3"
   }
 }

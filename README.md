@@ -4,6 +4,8 @@
 
 ## 실행과 빌드
 
+Node.js 24에서 빌드를 확인했습니다. nvm을 쓰는 경우 `nvm use 24`로 선택할 수 있습니다.
+
 ```sh
 npm ci
 npm run check
@@ -11,7 +13,20 @@ npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-브라우저에서 http://127.0.0.1:8000/ 을 엽니다. `src/main.ts`가 원본이며, 컴파일 결과 `assets/main.js`도 저장소에 함께 관리합니다. 정적 호스팅에는 `index.html`, `robots.txt`, **`assets` 폴더 전체**가 필요합니다. 별도 서버 API나 프레임워크는 사용하지 않습니다.
+브라우저에서 http://127.0.0.1:8000/ 을 엽니다. 홈페이지의 `src/main.ts`와 컴파일 결과 `assets/main.js`를 함께 관리합니다. 정적 호스팅에는 `index.html`, `hwalbinblog.html`, `robots.txt`, `sitemap.xml`, **`assets` 폴더 전체**를 올립니다.
+
+## 블로그에 글 쓰기
+
+글을 쓸 때는 [마크다운 양식](blog/posts/양식.md)을 복사합니다. 분석 노트는 다음처럼 시작합니다.
+
+```sh
+mkdir -p blog/posts/notes
+cp blog/posts/양식.md blog/posts/notes/2026-12-09-첫-노트.md
+```
+
+파일명에는 발행일과 주소에 쓸 이름을 적습니다. 첫 줄의 `#` 뒤에는 글 제목을 쓰고, 다음 문단부터 본문을 씁니다. `##` 소제목은 목차가 됩니다. 해킹뉴스는 `news`, 대회 라이트업은 `writeups` 폴더를 사용합니다. 영문판이 있으면 같은 폴더에 `.en.md`로 끝나는 파일을 추가합니다.
+
+`npm run build` 후 로컬 홈페이지의 **블로그**를 열어 미리 봅니다. 글 목록·카테고리·검색·RSS에 글이 반영됩니다. 발행할 때는 마크다운 원고와 생성된 `hwalbinblog.html`을 함께 커밋해 `main`에 올립니다. 기존 두 글과 화면 틀은 `blog/archive.html.in`에 있습니다.
 
 ## 구성과 디자인
 

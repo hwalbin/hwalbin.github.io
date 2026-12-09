@@ -17,6 +17,7 @@
     const themeButton = required('.theme');
     const menuButton = required('.menu');
     const nav = required('.nav');
+    const blogLinks = document.querySelectorAll('[data-blog-link]');
     const languageButton = required('.language');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const description = required('meta[name="description"]');
@@ -48,6 +49,8 @@
         "factResearch": "Topics introduced",
         "factResearchValue": "Web · Systems · Reversing · Cryptography · Vulnerability research",
         "factRecord": "Public records",
+        "navBlog": "Blog",
+        "recordBlog": "Hwalbin Blog",
         "membersTitle": "Team members",
         "membersIntro": "Meet the team behind Hwalbin, working across different areas of security.",
         "memberLeader": "Team lead",
@@ -145,6 +148,8 @@
         language = value;
         if (root.lang !== value) {
             root.lang = value;
+            for (const link of blogLinks)
+                link.hash = value === 'en' ? '/en' : '/';
             for (const { element, englishCopy, korean } of localizedContent) {
                 element.innerHTML = value === 'en' ? englishCopy : korean;
             }
@@ -156,7 +161,7 @@
         }
         document.title = value === 'en' ? 'Hwalbin | CTF Team and Security Research' : koreanTitle;
         description.content = value === 'en'
-            ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members and explore our competition records.'
+            ? 'Hwalbin is a hacking team competing in international CTFs and researching security vulnerabilities. Meet our members, explore our competition records, and read our security blog.'
             : koreanDescription;
         const label = value === 'en' ? '한국어로 전환' : 'Switch to English';
         languageButton.textContent = value === 'en' ? 'KO' : 'EN';
