@@ -235,6 +235,7 @@
     const previous = required<HTMLButtonElement>('#activity .year-prev');
     const next = required<HTMLButtonElement>('#activity .year-next');
     const feature = required<HTMLElement>('#activity .featured-activity');
+    const standings = required<HTMLDetailsElement>('#activity .featured-standings');
     const archive = required<HTMLElement>('#activity .activity-archive');
     const list = required<HTMLOListElement>('#competition-list');
     const more = required<HTMLButtonElement>('#activity .more-records');
@@ -428,6 +429,12 @@
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       selectYear(year + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    // Opening the table releases the sticky card and can move its heading above the header.
+    standings.addEventListener('toggle', () => {
+      if (standings.open) {
+        standings.querySelector('summary')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
     });
     more.addEventListener('click', () => {
       const firstNew = entries[shown];

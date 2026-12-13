@@ -303,6 +303,7 @@ main > section { scroll-snap-stop: always; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 44px;
   gap: 8px;
   margin-top: 12px;
 }
@@ -315,7 +316,7 @@ main > section { scroll-snap-stop: always; }
   font-size: .875rem;
 }
 .member-details dt { flex: none; }
-.member-details dd { margin: 0; }
+.member-details dd { margin: 0; text-wrap: balance; }
 .member-github {
   display: grid;
   place-items: center;
@@ -367,6 +368,14 @@ main > section { scroll-snap-stop: always; }
   border: 1px solid var(--card-border);
   border-top: 2px solid var(--accent);
   border-radius: var(--card-radius);
+}
+@media(min-width:1051px) and (min-height:700px) {
+  /* Let the expanded standings scroll with the rest of the page. */
+  .featured-activity:not(:has(.featured-standings[open])) {
+    position: sticky;
+    top: calc(var(--header-height) + 28px);
+  }
+  .featured-standings summary { scroll-margin-top: 16px; }
 }
 .record-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; color: var(--muted); font-size: 13px; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .featured-activity .record-meta { justify-content: space-between; }
@@ -476,6 +485,9 @@ footer { padding: 38px 0; }
 @media(min-width:761px) and (max-height:760px) {
   .content { padding-block: 40px; }
 }
+@media(max-width:1279px) {
+  .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media(max-width:1050px) {
   .wrap { width: calc(100% - 64px); }
   .header .wrap { gap: 24px; }
@@ -484,7 +496,9 @@ footer { padding: 38px 0; }
   .header-tools { padding-left: 16px; }
   .hero-background { background-position: 63% center; }
   .about-layout { gap: 40px; grid-template-columns: 1fr 1.7fr; }
-  .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .member-card { min-height: 0; padding: 16px 20px; }
+  .member-meta { margin-top: 6px; }
   .activity-layout { gap: 36px; }
   .featured-activity { padding: 28px; }
   .faq-layout { grid-template-columns: 1fr 1.4fr; gap: 40px; }
@@ -531,8 +545,6 @@ footer { padding: 38px 0; }
   .team-facts>div { grid-template-columns: 82px 1fr; gap: 16px; font-size: 14px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 28px; }
   .section-heading>p { font-size: 15px; }
-  .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .member-card { min-height: 0; padding: 20px; }
   .ctftime-ranking { grid-template-columns: minmax(0, 1fr); }
   .ranking-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
   .ranking-fallback { justify-self: start; }
@@ -554,7 +566,7 @@ footer { padding: 38px 0; }
   .hero-background { background-image: url('./hwalbin-fortress-dark-portrait.webp'); }
   [data-theme=light] .hero-background { background-image: url('./hwalbin-fortress-light-portrait.webp'); }
 }
-@media(max-width:460px) {
+@media(max-width:600px) {
   .member-grid { grid-template-columns: 1fr; }
 }
 @media(max-width:360px) {
